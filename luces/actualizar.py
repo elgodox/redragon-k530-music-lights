@@ -19,7 +19,8 @@ import instalacion
 import rutas
 
 API = f"https://api.github.com/repos/{rutas.REPO}/releases/latest"
-BAJADAS = f"https://github.com/{rutas.REPO}/releases/download/"
+# Si el repositorio cambia de nombre, GitHub redirige la consulta y contesta con el nombre nuevo: se exige el dueño, no el nombre.
+BAJADAS = re.compile(rf"https://github\.com/{re.escape(rutas.REPO.split('/')[0])}/[\w.-]+/releases/download/[\w./-]+")
 ARCHIVO = "Instalar-Luces-K530.exe"
 CARPETA = os.path.join(rutas.DATOS, "actualizacion")
 PRIMERA, CADA, REINTENTO = 40, 12 * 3600, 1800  # segundos
@@ -53,7 +54,7 @@ def buscar():
     if not a:
         raise ValueError("la publicación no tiene instalador")
     huella = re.fullmatch(r"sha256:([0-9a-f]{64})", a.get("digest") or "")
-    if not huella or not a["browser_download_url"].startswith(BAJADAS) or not 0 < a["size"] <= MAXIMO:
+    if not huella or not BAJADAS.fullmatch(a["browser_download_url"]) or not 0 < a["size"] <= MAXIMO:
         raise ValueError("la publicación no tiene los datos para comprobarla")
     return {"version": datos["tag_name"].strip().lstrip("v"), "url": a["browser_download_url"], "huella": huella[1], "peso": a["size"]}
 
