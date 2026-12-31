@@ -4,8 +4,8 @@ import shutil
 import sys
 import time
 
-VERSION = "2.8"
-REPO = "elgodox/luces-k530"  # de acá salen las actualizaciones
+VERSION = "2.8.1"
+REPO = "elgodox/redragon-k530-music-lights"  # de acá salen las actualizaciones
 AQUI = os.path.dirname(os.path.abspath(__file__))
 INSTALADO = bool(getattr(sys, "frozen", False))
 DATOS = os.environ.get("K530_DATOS") or os.path.join(os.environ["APPDATA"], "Luces K530")

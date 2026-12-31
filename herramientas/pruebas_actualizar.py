@@ -1,8 +1,9 @@
 """Actualizaciones contra un GitHub simulado, e instalación en una carpeta de prueba. No toca el programa instalado ni sale a internet."""
-import hashlib, http.server, json, os, subprocess, sys, tempfile, threading, time, zipfile
+import hashlib, http.server, json, os, re, sys, tempfile, threading, time, zipfile
 sys.path.insert(0, os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "luces"))
 T = tempfile.mkdtemp(); os.environ["K530_DATOS"] = os.path.join(T, "datos"); os.makedirs(os.environ["K530_DATOS"])
 import actualizar as A, instalacion as I, instalador, rutas
+OFICIALES = A.BAJADAS
 rutas.VERSION = "2.8"
 EXE = os.urandom(300_000); R = {}  # lo que contesta el servidor
 
@@ -10,13 +11,14 @@ class Servidor(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         R["pedidos"].append((self.path, dict(self.headers)))
         if R.get("cae"): self.send_error(503); return
+        if self.path == "/viejo": self.send_response(301); self.send_header("Location", base + "/api"); self.end_headers(); return
         cuerpo = json.dumps(R["api"]).encode() if self.path == "/api" else R["archivo"]
         self.send_response(200); self.send_header("Content-Length", str(len(cuerpo))); self.end_headers(); self.wfile.write(cuerpo)
     def log_message(self, *a): pass
 srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Servidor); threading.Thread(target=srv.serve_forever, daemon=True).start()
-base = f"http://127.0.0.1:{srv.server_port}"; A.API, A.BAJADAS = base + "/api", base + "/bajadas/"
+base = f"http://127.0.0.1:{srv.server_port}"; A.API, BAJADAS = base + "/api", base + "/bajadas/"; A.BAJADAS = re.compile(re.escape(BAJADAS) + r"[\w./-]+")
 def publicar(version="v2.9", archivo=EXE, **asset):
-    a = {"name": A.ARCHIVO, "size": len(EXE), "digest": "sha256:" + hashlib.sha256(EXE).hexdigest(), "browser_download_url": A.BAJADAS + version + "/" + A.ARCHIVO, **asset}
+    a = {"name": A.ARCHIVO, "size": len(EXE), "digest": "sha256:" + hashlib.sha256(EXE).hexdigest(), "browser_download_url": BAJADAS + version + "/" + A.ARCHIVO, **asset}
     R.clear(); R.update(pedidos=[], archivo=archivo, api={"tag_name": version, "draft": False, "prerelease": False, "assets": [a]})
 def nuevo(activado=True): return A.Actualizador(lambda: activado)
 def bajados(): return [p for p, _ in R["pedidos"] if p != "/api"]
@@ -31,6 +33,10 @@ for v in ("v2.8", "v2.7", "2.8.0", "prueba"): publicar(v); a = nuevo(); assert a
 ok("ignora versiones iguales, viejas o raras")
 for campo in ("draft", "prerelease"): publicar(); R["api"][campo] = True; a = nuevo(); a.revisar(); assert a.lista is None
 ok("ignora borradores y pruebas")
+publicar(); A.API = base + "/viejo"; a = nuevo(); assert a.revisar() and a.lista == "2.9" and [p for p, _ in R["pedidos"]][:2] == ["/viejo", "/api"]; A.API = base + "/api"; ok("sigue al repositorio si cambia de nombre")
+g = "https://github.com/"; bien = [g + "elgodox/" + n + "/releases/download/v2.9/" + A.ARCHIVO for n in ("luces-k530", "redragon-k530-music-lights", "otro.nombre")]
+mal = [g + "otro/luces-k530/releases/download/v2.9/x.exe", g + "elgodox.otro/x/releases/download/v/x.exe", "http://github.com/elgodox/x/releases/download/v/x.exe", "https://github.com.otro.com/elgodox/x/releases/download/v/x.exe", g + "elgodox/x/raw/main/x.exe", g + "elgodox/x/releases/download/v/x.exe?a=@otro.com"]
+assert all(map(OFICIALES.fullmatch, bien)) and not any(map(OFICIALES.fullmatch, mal)); ok("acepta solo publicaciones del mismo dueño")
 def rechaza(que, **k):
     publicar("v3.0", **k); a = nuevo(); assert not a.revisar() and a.lista is None and not [x for x in os.listdir(A.CARPETA) if "3.0" in x], que; ok("rechaza: " + que)
 rechaza("archivo cambiado", archivo=EXE[:-1] + b"x"); rechaza("archivo cortado", archivo=EXE[:1000]); rechaza("archivo más grande", archivo=EXE + b"x" * 90000)

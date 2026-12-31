@@ -19,7 +19,7 @@ It supports the **Redragon K530 Draconic RGB with the SN32F248B chip**, USB ID `
 
 ## Install
 
-Get both files from the [latest release](https://github.com/elgodox/luces-k530/releases/latest).
+Get both files from the [latest release](https://github.com/elgodox/redragon-k530-music-lights/releases/latest).
 
 > [!WARNING]
 > Flashing replaces the keyboard's firmware, and **the one it has now cannot be backed up**. You can go back to factory version 1.06, which may be older than yours. Do it at your own risk; it may void your warranty.

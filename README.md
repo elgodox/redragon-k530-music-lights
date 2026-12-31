@@ -6,11 +6,11 @@
 
 Firmware libre para el teclado y un programa para Windows con ecualizador en vivo, 41 modos, minijuegos y todo lo que se te ocurra programar.
 
-[![Última versión](https://img.shields.io/github/v/release/elgodox/luces-k530?label=versi%C3%B3n&color=ff3b4e)](https://github.com/elgodox/luces-k530/releases/latest)
-[![Descargas](https://img.shields.io/github/downloads/elgodox/luces-k530/total?label=descargas&color=1f232c)](https://github.com/elgodox/luces-k530/releases)
+[![Última versión](https://img.shields.io/github/v/release/elgodox/redragon-k530-music-lights?label=versi%C3%B3n&color=ff3b4e)](https://github.com/elgodox/redragon-k530-music-lights/releases/latest)
+[![Descargas](https://img.shields.io/github/downloads/elgodox/redragon-k530-music-lights/total?label=descargas&color=1f232c)](https://github.com/elgodox/redragon-k530-music-lights/releases)
 [![Licencia](https://img.shields.io/badge/licencia-GPL--2.0--or--later-1f232c)](LICENSE)
 
-[**Descargar**](https://github.com/elgodox/luces-k530/releases/latest) · [Instalar](#instalación) · [Crear tus modos](docs/MODOS.md) · [Otros teclados](docs/OTROS_TECLADOS.md) · [English](README.en.md)
+[**Descargar**](https://github.com/elgodox/redragon-k530-music-lights/releases/latest) · [Instalar](#instalación) · [Crear tus modos](docs/MODOS.md) · [Otros teclados](docs/OTROS_TECLADOS.md) · [English](README.en.md)
 
 ![Seis modos en acción](docs/img/modos.gif)
 
@@ -59,7 +59,7 @@ Si aparece alguna línea, vas bien. De todos modos, el grabador confirma el chip
 ¿Tenés otro teclado con QMK? El programa no lo va a reconocer así como está, pero se puede adaptar: [cómo llevarlo a otro teclado](docs/OTROS_TECLADOS.md).
 
 > [!NOTE]
-> Se probó en un solo K530, que traía el firmware de fábrica 1.10. Si lo probás en otro, contá cómo te fue en [Issues](https://github.com/elgodox/luces-k530/issues).
+> Se probó en un solo K530, que traía el firmware de fábrica 1.10. Si lo probás en otro, contá cómo te fue en [Issues](https://github.com/elgodox/redragon-k530-music-lights/issues).
 
 ## Instalación
 
@@ -70,7 +70,7 @@ Son dos pasos: primero el teclado (una sola vez) y después el programa (en cada
 > [!WARNING]
 > Esto reemplaza el programa interno del teclado, y **el que trae ahora no se puede copiar antes**. Para volver atrás existe la versión de fábrica 1.06, que puede ser más vieja que la tuya. Lo hacés bajo tu responsabilidad, y es posible que pierdas la garantía.
 
-1. Bajá **`Firmware-K530.zip`** de la [última versión](https://github.com/elgodox/luces-k530/releases/latest) y descomprimilo.
+1. Bajá **`Firmware-K530.zip`** de la [última versión](https://github.com/elgodox/redragon-k530-music-lights/releases/latest) y descomprimilo.
 2. Conectá el teclado **por cable**, con el interruptor en modo USB.
 3. Abrí **`Grabar firmware.cmd`** y escribí `GRABAR` cuando lo pida. Necesita internet la primera vez.
 4. Esperá sin desenchufarlo: tarda menos de un minuto.
@@ -79,7 +79,7 @@ El detalle, los atajos nuevos y qué hacer si algo sale mal están en [docs/FIRM
 
 ### 2. Instalar el programa
 
-1. Bajá **`Instalar-Luces-K530.exe`** de la [última versión](https://github.com/elgodox/luces-k530/releases/latest). Necesita Windows 10 u 11 de 64 bits.
+1. Bajá **`Instalar-Luces-K530.exe`** de la [última versión](https://github.com/elgodox/redragon-k530-music-lights/releases/latest). Necesita Windows 10 u 11 de 64 bits.
 2. Abrilo y tocá **Instalar**. No pide permisos de administrador.
 
 Windows puede avisar que «protegió tu PC», porque el programa no tiene una firma digital paga. Si lo bajaste de acá, tocá **Más información → Ejecutar de todas formas**. Si preferís no confiar, todo el código está en este repositorio y [lo podés armar vos](docs/DESARROLLO.md).
