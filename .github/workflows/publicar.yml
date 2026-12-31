@@ -1,0 +1,58 @@
+name: Probar y publicar
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  armar:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: requisitos.txt
+      - run: pip install -r requisitos.txt
+      - name: La etiqueta coincide con el programa
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          python -X utf8 herramientas/publicar.py --notas "${GITHUB_REF_NAME#v}"
+          grep -qx "VERSION = \"${GITHUB_REF_NAME#v}\"" luces/rutas.py
+      - name: Pruebas
+        run: python -X utf8 herramientas/probar.py
+      - name: Armar el instalador
+        run: python -X utf8 herramientas/empaquetar.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: luces-k530
+          path: instalador/
+          if-no-files-found: error
+
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: armar
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: luces-k530
+          path: instalador
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 herramientas/publicar.py --notas "${GITHUB_REF_NAME#v}" > notas.md
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Luces K530 ${GITHUB_REF_NAME#v}" --notes-file notas.md \
+            instalador/Instalar-Luces-K530.exe instalador/Firmware-K530.zip

@@ -1,0 +1,11 @@
+# Se bajan o se generan solos
+/descargas/
+/qmk_firmware/
+/instalador/
+/.venv/
+__pycache__/
+*.pyc
+
+# El firmware de fábrica es de Redragon: no se distribuye acá
+/firmware/k530_fabrica*.bin
+/luces/config.json
